@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<body>
+<pre id="log"></pre>
+<script>
+const log = m => document.getElementById("log").textContent += m + "\n";
+const ws = new WebSocket("ws://127.0.0.1:8000/ws/location");
+
+ws.onopen = () => {
+  navigator.geolocation.watchPosition(
+    pos => {
+      ws.send(JSON.stringify({
+        latitude: pos.coords.latitude,
+        longitude: pos.coords.longitude
+      }));
+    },
+    err => log(err.message),
+    { enableHighAccuracy: true }
+  );
+};
+
+ws.onmessage = e => log(e.data);
+</script>
+</body>
+</html>
